@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aerobic Metabolism Decision Sprint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --border: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+      --gold:#c9b037;
+      --good:#45d483;
+      --bad:#ff6b6b;
+      --warn:#ffcc66;
+
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --shadow: 0 22px 52px rgba(0,0,0,0.45);
+      --radius: 18px;
+
+      --btn: rgba(255,255,255,0.08);
+      --btnHover: rgba(255,255,255,0.13);
+    }
+
+    *{ box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 20% 0%, #1a2452 0%, var(--bg1) 48%, #070a14 100%);
+      min-height:100vh;
+      padding: 18px;
+    }
+
+    .wrap{ max-width: 1100px; margin: 0 auto; }
+
+    .top{
+      display:flex;
+      gap:14px;
+      align-items:flex-end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1{
+      margin:0;
+      font-size: 24px;
+      letter-spacing: -0.4px;
+    }
+
+    .sub{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      max-width: 820px;
+    }
+
+    .bar{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      padding: 9px 12px;
+      border-radius: 999px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      font-size: 13px;
+    }
+    .pill strong{ color: white; font-weight: 900; }
+
+    .btn{
+      border:1px solid var(--border);
+      background: var(--btn);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      user-select:none;
+    }
+    .btn:hover{ background: var(--btnHover); }
+    .btn.primary{
+      background: rgba(201,176,55,0.92);
+      color: #0b1020;
+      border-color: rgba(201,176,55,0.85);
+    }
+    .btn.primary:hover{ background: rgba(201,176,55,1); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .panel{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .panelHeader{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panelHeader h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      color: rgba(255,255,255,0.95);
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+    }
+
+    .tag{
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .panelBody{ padding: 14px 16px 16px; }
+
+    .row{ display:flex; gap:10px; flex-wrap: wrap; align-items:center; }
+
+    .helpWrap{
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.22);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display:none;
+    }
+    .instruction{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .card{
+      border:1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      border-radius: 18px;
+      padding: 14px 14px;
+      margin-top: 10px;
+    }
+
+    .scenarioTitle{
+      font-weight: 950;
+      color: rgba(255,255,255,0.95);
+      margin-bottom: 6px;
+    }
+    .scenarioText{
+      color: rgba(255,255,255,0.88);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .qBlock{
+      margin-top: 12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .qHead{
+      display:flex;
+      align-items:baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .qHead .qLabel{
+      font-weight: 950;
+      color: rgba(255,255,255,0.95);
+      font-size: 13px;
+    }
+    .qHead .qHint{
+      font-size: 12px;
+      color: rgba(255,255,255,0.70);
+    }
+
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px){
+      .choices{ grid-template-columns: 1fr; }
+    }
+
+    .choiceBtn{
+      border:1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      border-radius: 16px;
+      padding: 12px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .choiceBtn:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .choiceBtn.selected{
+      outline: 2px solid rgba(201,176,55,0.85);
+      background: rgba(201,176,55,0.10);
+    }
+    .choiceBtn .ctitle{
+      font-weight: 950;
+      color: rgba(255,255,255,0.96);
+      margin-bottom: 4px;
+    }
+    .choiceBtn .cmeta{
+      font-size: 12px;
+      color: rgba(255,255,255,0.74);
+      line-height: 1.35;
+    }
+
+    .status{
+      margin-top: 12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: rgba(255,255,255,0.88);
+      font-size: 13px;
+      line-height: 1.4;
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:flex-start;
+    }
+    .status.good{ border-color: rgba(69,212,131,0.45); background: rgba(69,212,131,0.12); }
+    .status.bad{ border-color: rgba(255,107,107,0.55); background: rgba(255,107,107,0.12); }
+    .status.warn{ border-color: rgba(255,204,102,0.50); background: rgba(255,204,102,0.12); }
+
+    .status .mini{
+      color: rgba(255,255,255,0.70);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toggleGroup{
+      display:flex;
+      border:1px solid var(--border);
+      border-radius: 999px;
+      overflow:hidden;
+    }
+    .toggle{
+      padding: 9px 12px;
+      cursor:pointer;
+      user-select:none;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .toggle:last-child{ border-right: none; }
+    .toggle.active{
+      background: rgba(201,176,55,0.92);
+      color: #0b1020;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,0.55);
+      color: rgba(255,255,255,0.94);
+      font-size: 13px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+      z-index: 60;
+      display:none;
+      max-width: min(680px, 92vw);
+    }
+    .toast.show{ display:block; }
+  </style>
+</head>
+
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Aerobic Metabolism Decision Sprint</h1>
+        <div class="sub">Fast scenario reps: pick the dominant pathway, where most ATP comes from, and the likely fuel. This is ungraded practice.</div>
+      </div>
+
+      <div class="bar">
+        <div class="pill"><strong>Score</strong> <span id="scoreVal">0</span></div>
+        <div class="pill"><strong>Streak</strong> <span id="streakVal">0</span></div>
+        <div class="pill"><strong>Badges</strong> <span id="badgesVal">0</span></div>
+
+        <button class="btn" id="helpBtn">Help</button>
+        <button class="btn" id="newBtn">New scenario</button>
+        <button class="btn" id="resetBtn">Reset</button>
+        <button class="btn primary" id="submitBtn">Submit</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panelHeader">
+          <h2>
+            Scenario round
+            <span class="tag" id="focusTag">Focus: Mixed</span>
+            <span class="tag" id="difficultyTag">Level: Intro</span>
+          </h2>
+
+          <div class="row">
+            <div class="toggleGroup" aria-label="Focus toggle">
+              <div class="toggle active" id="focusMixed">Mixed</div>
+              <div class="toggle" id="focusOxygen">Oxygen</div>
+              <div class="toggle" id="focusFuel">Fuel</div>
+              <div class="toggle" id="focusLocation">Location</div>
+            </div>
+
+            <div class="toggleGroup" aria-label="Level toggle">
+              <div class="toggle active" id="levelIntro">Intro</div>
+              <div class="toggle" id="levelChallenge">Challenge</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="helpWrap" id="helpWrap">
+            <div class="instruction">
+              Pick one option in each section, then click Submit.
+              Cheap reps goal: aerobic is high yield and slower, anaerobic is lower yield and faster.
+              Most aerobic ATP comes from oxidative phosphorylation in mitochondria.
+              Fuels converge on acetyl CoA when oxygen is available.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="scenarioTitle">Scenario</div>
+            <div class="scenarioText" id="scenarioText"></div>
+          </div>
+
+          <div class="qBlock">
+            <div class="qHead">
+              <div class="qLabel">1) Dominant pathway focus</div>
+              <div class="qHint">Think oxygen and intensity</div>
+            </div>
+            <div class="choices" id="q1"></div>
+          </div>
+
+          <div class="qBlock">
+            <div class="qHead">
+              <div class="qLabel">2) Main ATP production</div>
+              <div class="qHint">Where does most ATP come from aerobically?</div>
+            </div>
+            <div class="choices" id="q2"></div>
+          </div>
+
+          <div class="qBlock">
+            <div class="qHead">
+              <div class="qLabel">3) Likely dominant fuel</div>
+              <div class="qHint">Think duration and intensity</div>
+            </div>
+            <div class="choices" id="q3"></div>
+          </div>
+
+          <div class="status warn" id="statusBox">
+            <div id="statusMsg">Make your picks, then submit.</div>
+            <div class="mini" id="miniMsg">Tip: you do not need to memorize every step.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    const toast = el("toast");
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1500);
+    }
+
+    const state = {
+      focus: "mixed",
+      level: "intro",
+      score: 0,
+      streak: 0,
+      badges: new Set(),
+      scenario: null,
+      picks: { q1:null, q2:null, q3:null },
+      totalCorrect: 0,
+      rounds: 0
+    };
+
+    const scoreVal = el("scoreVal");
+    const streakVal = el("streakVal");
+    const badgesVal = el("badgesVal");
+    const focusTag = el("focusTag");
+    const difficultyTag = el("difficultyTag");
+
+    const scenarioText = el("scenarioText");
+    const q1 = el("q1");
+    const q2 = el("q2");
+    const q3 = el("q3");
+    const statusBox = el("statusBox");
+    const statusMsg = el("statusMsg");
+    const miniMsg = el("miniMsg");
+
+    const helpWrap = el("helpWrap");
+
+    function setStatus(msg, kind, mini){
+      statusBox.classList.remove("good","bad","warn");
+      statusBox.classList.add(kind);
+      statusMsg.textContent = msg;
+      miniMsg.textContent = mini || "";
+    }
+
+    function updateTop(){
+      scoreVal.textContent = String(state.score);
+      streakVal.textContent = String(state.streak);
+      badgesVal.textContent = String(state.badges.size);
+
+      const f = state.focus[0].toUpperCase() + state.focus.slice(1);
+      focusTag.textContent = "Focus: " + (state.focus === "mixed" ? "Mixed" : f);
+      difficultyTag.textContent = "Level: " + (state.level === "intro" ? "Intro" : "Challenge");
+    }
+
+    const QUESTIONS = {
+      q1: [
+        { id:"aerobic", title:"Aerobic metabolism", meta:"Pyruvate oxidation, Krebs cycle, oxidative phosphorylation" },
+        { id:"glycolysisOnly", title:"Glycolysis dominant", meta:"Fast ATP, lower yield, lactate more likely" }
+      ],
+      q2: [
+        { id:"oxphos", title:"Oxidative phosphorylation", meta:"ETC and ATP synthase make most ATP aerobically" },
+        { id:"substrateLevel", title:"Substrate-level phosphorylation", meta:"Direct ATP in pathways, smaller contribution aerobically" }
+      ],
+      q3: [
+        { id:"carb", title:"Carbohydrate", meta:"Faster ATP delivery, favored at higher intensity" },
+        { id:"fat", title:"Fat", meta:"Slower, high yield, favored at lower to moderate intensity and longer durations" }
+      ]
+    };
+
+    function renderChoices(qKey, mountEl){
+      mountEl.innerHTML = "";
+      const opts = QUESTIONS[qKey];
+
+      for (const opt of opts){
+        const d = document.createElement("div");
+        d.className = "choiceBtn";
+        d.dataset.q = qKey;
+        d.dataset.id = opt.id;
+        d.innerHTML = `
+          <div class="ctitle">${opt.title}</div>
+          <div class="cmeta">${opt.meta}</div>
+        `;
+        d.addEventListener("click", () => selectChoice(qKey, opt.id));
+        mountEl.appendChild(d);
+      }
+    }
+
+    function refreshSelected(){
+      document.querySelectorAll(".choiceBtn").forEach(btn => btn.classList.remove("selected"));
+      for (const [qKey, pick] of Object.entries(state.picks)){
+        if (!pick) continue;
+        const sel = document.querySelector(`.choiceBtn[data-q="${qKey}"][data-id="${pick}"]`);
+        if (sel) sel.classList.add("selected");
+      }
+    }
+
+    function selectChoice(qKey, id){
+      state.picks[qKey] = id;
+      refreshSelected();
+      setStatus("Good. Now finish your other picks, then submit.", "warn", "");
+    }
+
+    const SCENARIOS = [
+      {
+        id:"steady_moderate",
+        focusTags:["mixed","oxygen","fuel"],
+        level:"intro",
+        text:"Moderate intensity exercise for several minutes with steady breathing and adequate oxygen delivery.",
+        answers:{ q1:"aerobic", q2:"oxphos", q3:"fat" },
+        explain:{
+          q1:"With adequate oxygen, aerobic metabolism dominates for sustained work.",
+          q2:"Most ATP aerobically comes from oxidative phosphorylation (ETC plus ATP synthase).",
+          q3:"At moderate intensity and longer duration, fat contribution rises."
+        }
+      },
+      {
+        id:"all_out_sprint",
+        focusTags:["mixed","oxygen","fuel"],
+        level:"intro",
+        text:"All out sprint. ATP demand is immediate and oxygen delivery cannot keep up with demand.",
+        answers:{ q1:"glycolysisOnly", q2:"substrateLevel", q3:"carb" },
+        explain:{
+          q1:"When oxygen cannot meet demand, glycolysis becomes dominant and lactate is more likely.",
+          q2:"In this moment, ATP relies more on substrate-level phosphorylation.",
+          q3:"Carbohydrate supports faster ATP delivery at high intensity."
+        }
+      },
+      {
+        id:"low_intensity_long",
+        focusTags:["mixed","fuel"],
+        level:"intro",
+        text:"Low intensity activity for a long duration, comfortable pace, oxygen delivery is not limiting.",
+        answers:{ q1:"aerobic", q2:"oxphos", q3:"fat" },
+        explain:{
+          q1:"Oxygen is available so aerobic metabolism supports long duration work.",
+          q2:"Oxidative phosphorylation provides the bulk of ATP yield.",
+          q3:"Fat is slower but high yield and supports long duration low intensity work."
+        }
+      },
+      {
+        id:"oxygen_limited",
+        focusTags:["oxygen","mixed"],
+        level:"challenge",
+        text:"Oxygen availability is limited (for example, poor delivery). You still need ATP quickly.",
+        answers:{ q1:"glycolysisOnly", q2:"substrateLevel", q3:"carb" },
+        explain:{
+          q1:"Limited oxygen shifts ATP reliance toward glycolysis.",
+          q2:"Without oxygen support for ETC, oxidative phosphorylation cannot carry the load.",
+          q3:"Carbohydrate is preferred when fast ATP is needed."
+        }
+      },
+      {
+        id:"mitochondria_point",
+        focusTags:["location","mixed"],
+        level:"intro",
+        text:"You want high ATP yield per molecule. Which system is most important, and where does it occur?",
+        answers:{ q1:"aerobic", q2:"oxphos", q3:"fat" },
+        explain:{
+          q1:"High yield points to aerobic metabolism.",
+          q2:"The ETC and ATP synthase on the inner mitochondrial membrane drive big ATP yield.",
+          q3:"Fat is high yield but slower, consistent with a high yield goal."
+        }
+      }
+    ];
+
+    function eligibleScenarios(){
+      return SCENARIOS.filter(s => {
+        const focusOk = (state.focus === "mixed") ? true : s.focusTags.includes(state.focus);
+        const levelOk = (state.level === "intro") ? (s.level === "intro") : true;
+        return focusOk && levelOk;
+      });
+    }
+
+    function pickScenario(){
+      const pool = eligibleScenarios();
+      const s = pool[Math.floor(Math.random() * pool.length)];
+      return s || SCENARIOS[0];
+    }
+
+    function newRound(){
+      state.scenario = pickScenario();
+      state.picks = { q1:null, q2:null, q3:null };
+      scenarioText.textContent = state.scenario.text;
+
+      renderChoices("q1", q1);
+      renderChoices("q2", q2);
+      renderChoices("q3", q3);
+      refreshSelected();
+
+      setStatus("Make your picks, then submit.", "warn", "Goal: repetition with feedback.");
+      updateTop();
+    }
+
+    function awardBadge(name){
+      if (state.badges.has(name)) return;
+      state.badges.add(name);
+      showToast("Badge: " + name);
+      updateTop();
+    }
+
+    function evaluate(){
+      const { q1, q2, q3 } = state.picks;
+      if (!q1 || !q2 || !q3){
+        setStatus("Finish all three picks before submitting.", "warn", "");
+        return;
+      }
+
+      const ans = state.scenario.answers;
+      let correctCount = 0;
+
+      if (q1 === ans.q1) correctCount++;
+      if (q2 === ans.q2) correctCount++;
+      if (q3 === ans.q3) correctCount++;
+
+      state.rounds++;
+      state.totalCorrect += correctCount;
+
+      if (correctCount === 3){
+        state.score += (state.level === "intro") ? 10 : 14;
+        state.streak += 1;
+
+        setStatus(
+          "Correct. 3 of 3.",
+          "good",
+          "Why: " + state.scenario.explain.q1 + " " + state.scenario.explain.q2 + " " + state.scenario.explain.q3
+        );
+
+        if (state.streak === 3) awardBadge("Streak x3");
+        if (state.streak === 7) awardBadge("Streak x7");
+        if (state.streak === 10) awardBadge("Streak x10");
+
+        if (state.focus === "oxygen") awardBadge("Oxygen Logic");
+        if (state.focus === "fuel") awardBadge("Fuel Picker");
+        if (state.focus === "location") awardBadge("Mito Mapper");
+
+        if (state.score >= 80) awardBadge("High Reps");
+
+      } else {
+        state.score = Math.max(0, state.score - 2);
+        state.streak = 0;
+
+        const misses = [];
+        if (q1 !== ans.q1) misses.push("Pathway");
+        if (q2 !== ans.q2) misses.push("ATP source");
+        if (q3 !== ans.q3) misses.push("Fuel");
+
+        const mini = [
+          (q1 === ans.q1) ? "" : ("Pathway: " + state.scenario.explain.q1),
+          (q2 === ans.q2) ? "" : ("ATP source: " + state.scenario.explain.q2),
+          (q3 === ans.q3) ? "" : ("Fuel: " + state.scenario.explain.q3)
+        ].filter(Boolean).join(" ");
+
+        setStatus(
+          `Not quite. ${correctCount} of 3. Missed: ${misses.join(", ")}.`,
+          "bad",
+          mini
+        );
+      }
+
+      updateTop();
+    }
+
+    function setFocus(focus){
+      state.focus = focus;
+      document.querySelectorAll('[id^="focus"]').forEach(x => x.classList.remove("active"));
+      el("focusMixed").classList.toggle("active", focus === "mixed");
+      el("focusOxygen").classList.toggle("active", focus === "oxygen");
+      el("focusFuel").classList.toggle("active", focus === "fuel");
+      el("focusLocation").classList.toggle("active", focus === "location");
+      newRound();
+      showToast("Focus: " + (focus === "mixed" ? "Mixed" : focus));
+    }
+
+    function setLevel(level){
+      state.level = level;
+      el("levelIntro").classList.toggle("active", level === "intro");
+      el("levelChallenge").classList.toggle("active", level === "challenge");
+      newRound();
+      showToast("Level: " + (level === "intro" ? "Intro" : "Challenge"));
+    }
+
+    function resetAll(){
+      state.score = 0;
+      state.streak = 0;
+      state.badges = new Set();
+      state.rounds = 0;
+      state.totalCorrect = 0;
+      updateTop();
+      newRound();
+      showToast("Reset.");
+    }
+
+    el("helpBtn").addEventListener("click", () => {
+      const showing = helpWrap.style.display !== "none";
+      helpWrap.style.display = showing ? "none" : "block";
+      showToast(showing ? "Help hidden." : "Help shown.");
+    });
+
+    el("newBtn").addEventListener("click", newRound);
+    el("resetBtn").addEventListener("click", resetAll);
+    el("submitBtn").addEventListener("click", evaluate);
+
+    el("focusMixed").addEventListener("click", () => setFocus("mixed"));
+    el("focusOxygen").addEventListener("click", () => setFocus("oxygen"));
+    el("focusFuel").addEventListener("click", () => setFocus("fuel"));
+    el("focusLocation").addEventListener("click", () => setFocus("location"));
+
+    el("levelIntro").addEventListener("click", () => setLevel("intro"));
+    el("levelChallenge").addEventListener("click", () => setLevel("challenge"));
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "enter") evaluate();
+      if (k === "n") newRound();
+      if (k === "r") resetAll();
+    });
+
+    function init(){
+      updateTop();
+      helpWrap.style.display = "none";
+      newRound();
+    }
+
+    init();
+  </script>
+</body>
+</html>
